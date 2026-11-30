@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1038">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Script Hub: browse Guts and Blackpowder, TSB and Evade scripts.">
+<title>Script Hub</title>
+<link rel="icon" href="https://i.imgur.com/YuWOptf.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://img.youtube.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/fontawesome.min.css" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/solid.min.css" media="print" onload="this.media='all'">
+<style>
+:root{
+  --ink:#0e1038; --sheet:#1a1d52; --line:rgba(176,176,255,.18);
+  --bright:#007BFF; --blue:#0868d9; --deep:#0a468f;
+  --cyan:#5fd4ff; --dim:#b9b9ff; --white:#fff;
+  --display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --dock:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;font-weight:500;color:var(--white);line-height:1.5;padding-bottom:calc(var(--dock) + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Header */
+header{position:sticky;top:0;z-index:10;background:var(--ink);border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem;
+  padding:calc(.65rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .65rem max(1rem,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:.65rem;font-family:var(--display);font-size:1.15rem;white-space:nowrap}
+.logo{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid var(--bright);box-shadow:0 0 18px rgba(0,123,255,.45);overflow:hidden;color:var(--cyan)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brand b{display:none;font-weight:400}
+.search{position:relative;min-width:0}
+.search>i{position:absolute;left:1rem;top:50%;translate:0 -50%;color:var(--dim);pointer-events:none}
+.search input{width:100%;height:46px;padding:0 3rem 0 2.75rem;border-radius:12px;border:2px solid transparent;background:var(--sheet);font-size:1rem;text-overflow:ellipsis}
+.search input::placeholder{color:var(--dim)}
+.search input:focus{outline:none;border-color:var(--bright)}
+.search input::-webkit-search-cancel-button{display:none}
+.clear{position:absolute;right:3px;top:3px;width:40px;height:40px;border:0;border-radius:10px;background:none;color:var(--dim)}
+
+/* Navigation: thumb-reach dock on phones, inline on wider screens */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#141745;border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;height:var(--dock);font-size:.7rem;font-weight:700;color:var(--dim)}
+nav a i{font-size:1.1rem}
+nav a[aria-current]{color:var(--white)}
+
+main{width:100%;max-width:1140px;margin:0 auto;padding:1.5rem max(1rem,env(safe-area-inset-right)) 2.5rem max(1rem,env(safe-area-inset-left))}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.75rem,5.5vw,3rem);line-height:1.1;text-wrap:balance}
+h1:focus{outline:none}
+
+/* Home: one folder per game */
+.folders{display:grid;gap:1.75rem;margin-top:1.5rem}
+.folder{--rise:0px;--fan:1;display:flex;flex-direction:column;min-width:0}
+.peek{position:relative;display:block;height:168px}
+.peek::before,.peek::after{content:'';position:absolute;left:0;background:var(--deep)}
+.peek::before{right:0;top:30px;bottom:0;border-radius:0 18px 0 0}
+.peek::after{top:6px;height:25px;width:48%;border-radius:14px 0 0 0;clip-path:polygon(0 0,84% 0,100% 100%,0 100%)}
+.file{position:absolute;z-index:1;top:44px;left:23%;width:54%;aspect-ratio:16/9;object-fit:cover;background:var(--ink);border:3px solid var(--white);border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.35);
+  transform:translate(calc(var(--x,0%) * var(--fan)),calc(var(--y,0px) + var(--rise))) rotate(calc(var(--r,0deg) * var(--fan)));
+  transition:transform .45s cubic-bezier(.2,1.5,.4,1)}
+.file:nth-child(1){--x:-34%;--y:8px;--r:-9deg}
+.file:nth-child(2){--x:34%;--y:6px;--r:8deg;--d:70ms}
+.file:nth-child(3){--y:-8px;--r:-1deg;--d:140ms}
+.file:only-child{--x:0%;--r:-3deg;--y:0px}
+@keyframes slip{from{translate:0 80px}}
+.front{position:relative;z-index:2;flex:1;margin-top:-34px;padding:1.1rem .75rem .75rem;border-radius:12px 12px 20px 20px;background:var(--blue);border-top:2px solid rgba(255,255,255,.35);box-shadow:0 -6px 18px rgba(0,0,0,.28)}
+.front h2{font-family:var(--display);font-weight:400;font-size:1.4rem;line-height:1.2;min-height:2.4em;padding:0 .35rem;margin-bottom:.75rem;display:flex;align-items:center}
+.sub{display:grid;grid-template-columns:1.5rem 1fr auto;align-items:center;gap:.6rem;min-height:50px;margin-top:.5rem;padding:0 .9rem;border-radius:10px;background:rgba(5,20,60,.32);font-weight:700;transition:background .2s}
+.sub small{font-size:.85rem}
+.sub:active{background:rgba(5,20,60,.6)}
+.more{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:46px;padding:0 1.25rem;border:0;border-radius:10px;background:var(--blue);font-weight:700;font-size:.92rem;transition:background .2s,transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.quiet{background:var(--sheet)}
+
+/* Browse + search */
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 1rem}
+#count{color:var(--dim);font-weight:700}
+.filters{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:1rem;padding:.25rem;border-radius:14px;background:var(--sheet);width:max-content;max-width:100%}
+.filters a{display:flex;align-items:center;gap:.5rem;min-height:40px;padding:0 .9rem;border-radius:10px;font-size:.88rem;font-weight:700;color:var(--dim)}
+.filters a[aria-current]{background:var(--white);color:var(--ink)}
+.list{display:grid;gap:.85rem;margin-top:1.25rem}
+.row{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-areas:"thumb info" "actions actions";align-content:start;gap:.75rem;padding:.75rem;border-radius:16px;background:var(--sheet);border:1px solid var(--line);transition:border-color .2s}
+.thumb{grid-area:thumb;position:relative;align-self:start;display:grid;place-items:center;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:#090a24;color:var(--dim)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb.contain img{object-fit:contain}
+.play{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(14,16,56,.82);color:var(--white);font-size:.75rem;transition:background .2s,transform .2s}
+.info{grid-area:info;min-width:0}
+.info h2{font-size:.95rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.info p{color:var(--dim);font-size:.8rem;margin-top:.2rem}
+.actions{grid-area:actions;display:flex;flex-wrap:wrap;gap:.5rem;align-self:end}
+.actions .btn{flex:1;min-height:44px}
+.empty{margin-top:1.25rem;padding:2.5rem 1rem;text-align:center;border:2px dashed var(--line);border-radius:16px}
+.empty p{margin-bottom:1rem;color:var(--dim);overflow-wrap:anywhere}
+.foot{margin-top:2rem}
+noscript p{padding:2rem 0}
+
+@media(max-width:519px){
+  .filters{width:100%;flex-wrap:nowrap}
+  .filters a{flex:1;flex-direction:column;justify-content:center;gap:0;min-width:0;min-height:48px;padding:.25rem;font-size:.8rem;line-height:1.3;text-align:center}
+}
+@media(min-width:520px){
+  .row{grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"thumb info" "thumb actions";column-gap:1rem}
+  .actions .btn{flex:0 1 auto;min-width:9rem}
+}
+@media(min-width:760px){
+  body{--dock:0px}
+  header{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand search motion" "nav nav nav";padding-inline:max(1.5rem,calc((100% - 1108px)/2))}
+  .brand{grid-area:brand}.brand b{display:inline}
+  .motion{grid-area:motion}
+  .search{grid-area:search;justify-self:end;width:min(100%,340px)}
+  nav{grid-area:nav;position:relative;background:none;border:0;padding:0;gap:.25rem}
+  nav a{flex:none;flex-direction:row;gap:.45rem;height:40px;padding:0 .85rem;border:0;border-radius:10px;font-size:.88rem}
+  nav a i{font-size:.9rem}
+  .folders{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:2rem}
+}
+@media(min-width:1060px){
+  header{grid-template-columns:auto 1fr 270px auto;grid-template-areas:"brand nav search motion";gap:1.25rem}
+  nav{justify-content:center}
+  .search{width:100%}
+  .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(hover:hover){
+  .folder:hover{--rise:-14px;--fan:1.25}
+  .sub:hover{background:rgba(5,20,60,.6)}
+  .btn:hover{background:var(--bright)}
+  .row:hover{border-color:var(--bright)}
+  .thumb:hover .play{background:var(--bright);transform:scale(1.15)}
+  nav a:hover,.filters a:not([aria-current]):hover{color:var(--white)}
+}
+.folder:focus-within{--rise:-14px;--fan:1.25}
+
+/* ===== Motion ===== */
+:root{--accent:var(--cyan);--spring:cubic-bezier(.2,1.35,.35,1);--glide:cubic-bezier(.2,1,.3,1)}
+.glow{position:fixed;inset:-25%;z-index:-1;pointer-events:none;
+  background:radial-gradient(35% 30% at 28% 32%,rgba(0,123,255,.28),transparent 70%),radial-gradient(32% 28% at 74% 70%,rgba(130,90,255,.2),transparent 70%);
+  animation:wander 16s ease-in-out infinite alternate}
+@keyframes wander{from{transform:translate3d(-8%,-4%,0)}to{transform:translate3d(8%,6%,0) scale(1.12)}}
+
+/* Logo: floats, with a light circling it */
+.orbit{position:relative;display:block;border-radius:50%;animation:float 4s ease-in-out infinite}
+.orbit::before{content:'';position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(transparent 20%,var(--cyan),var(--bright),transparent 80%);animation:spin 3.5s linear infinite}
+.logo{position:relative;background:var(--ink);transition:transform .5s var(--spring)}
+@keyframes float{50%{translate:0 -3px}}
+@keyframes spin{to{rotate:1turn}}
+.motion{width:42px;height:42px;border:0;border-radius:12px;background:var(--sheet);color:var(--dim)}
+.motion[aria-pressed="true"]{color:var(--cyan)}
+
+/* Sliding highlight in the navigation */
+.pill{position:absolute;left:0;top:0;border-radius:0;background:rgba(0,123,255,.24);box-shadow:inset 0 3px var(--bright);opacity:0;pointer-events:none;transition:transform .5s var(--spring),width .5s var(--spring),opacity .2s}
+nav a{position:relative;z-index:1;transition:color .25s}
+nav a i{transition:transform .4s var(--spring)}
+nav a[aria-current] i{transform:translateY(-2px) scale(1.18)}
+
+/* Opening moment */
+.intro .hello span{display:inline-block;animation:pop .7s var(--spring) backwards}
+.intro .hello span:nth-child(2){animation-delay:.09s}
+.intro .hello span:nth-child(3){animation-delay:.18s}
+.intro .folder{animation:drop .75s var(--spring) backwards;animation-delay:calc(var(--n) * 120ms + 200ms)}
+.intro .file{animation:slip .65s var(--spring) backwards;animation-delay:calc(var(--n) * 120ms + 550ms + var(--d,0ms))}
+.intro .more{animation:pop .6s var(--spring) .85s backwards}
+@keyframes pop{from{opacity:0;translate:0 28px;rotate:5deg}}
+@keyframes drop{from{opacity:0;translate:0 70px;scale:.9}}
+
+/* Folders: tilt toward the pointer, each in its game's colour */
+.folder{position:relative;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.front{border-top:3px solid var(--accent);transition:box-shadow .35s}
+.sub i{color:var(--accent);transition:transform .4s var(--spring)}
+.sub span{transition:transform .4s var(--spring)}
+.sub small{transition:transform .4s var(--spring)}
+
+/* Game effects: smoke (G&B), impact (TSB), dash (Evade) */
+.fx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.fx span{position:absolute;display:block;border-radius:99px;background:var(--c);will-change:transform,opacity}
+.fx .smoke{border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%)}
+.fx .ring{background:none;border:3px solid var(--c);border-radius:50%}
+.head{position:relative;isolation:isolate;min-height:4.5rem}
+.head .fx{z-index:-1}
+.head h1::after{content:'';display:block;width:72px;height:6px;margin-top:.5rem;border-radius:9px;background:var(--accent);transform-origin:left}
+.deal .head h1::after{animation:grow .7s var(--spring) .15s backwards}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* Lists: details slide in one after another */
+.deal .info,.deal .actions{animation:deal .5s var(--glide) backwards;animation-delay:calc(var(--i,0) * 55ms + 100ms)}
+.deal .filters{animation:deal .5s var(--glide) backwards}
+@keyframes deal{from{opacity:0;translate:0 26px}}   /* upward, so nothing scrolls sideways */
+.row{transition:border-color .25s,transform .4s var(--spring),box-shadow .3s}
+.thumb img{transition:transform .5s var(--glide)}
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:background .2s,transform .35s var(--spring)}
+.btn::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-110%)}
+.ripple{position:absolute;z-index:-1;width:20px;height:20px;margin:-10px;border-radius:50%;background:rgba(255,255,255,.45);pointer-events:none}
+.empty{animation:drop .6s var(--spring)}
+.empty::before{content:'\1F4C2';display:block;font-size:2.5rem;animation:float 2s ease-in-out infinite}
+
+/* Thumbnails fly between folders and lists; rows glide when shuffled or filtered */
+header{view-transition-name:bar}
+nav{view-transition-name:dock}
+.vt-folder .file,.vt-folder .thumb{view-transition-name:var(--thumb)}
+.vt-list .row{view-transition-name:var(--row)}
+::view-transition-group(*){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,1,.3,1)}
+/* Old page leaves first, then the new one arrives, so text never overlaps */
+::view-transition-old(root),::view-transition-old(*):only-child{animation:leave .16s ease-in both}
+::view-transition-new(root),::view-transition-new(*):only-child{animation:arrive .36s ease-out .14s both}
+@keyframes leave{to{opacity:0}}
+@keyframes arrive{from{opacity:0}}
+/* Soft edges so particles never look cut off */
+.head .fx,.peek .fx{inset:-2.5rem 0 -1.5rem;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.peek .fx{inset:-2.5rem 0 0}
+::view-transition-group(bar){z-index:20}
+::view-transition-group(dock){z-index:21}
+::view-transition-old(bar),::view-transition-old(dock){display:none}
+::view-transition-new(bar),::view-transition-new(dock){animation:none}
+
+@media(min-width:760px){
+  .pill{border-radius:10px;background:var(--blue);box-shadow:0 4px 16px rgba(0,123,255,.45)}
+}
+@media(hover:hover){
+  .orbit:hover .logo{transform:scale(1.12) rotate(-8deg)}
+  .folder:hover .front{box-shadow:0 -6px 18px rgba(0,0,0,.28),0 18px 40px color-mix(in srgb,var(--accent) 30%,transparent)}
+  .sub:hover i{transform:scale(1.35) rotate(-12deg)}
+  .sub:hover span{transform:translateX(6px)}
+  .sub:hover small{transform:scale(1.4)}
+  .row:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.35)}
+  .row:hover .thumb img{transform:scale(1.1)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:hover::after{transform:translateX(110%);transition:transform .6s}
+}
+/* Animations switched off, by the button or the device's reduced-motion setting */
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+.still .orbit::before{opacity:.8}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<header>
+  <a class="brand" href="#" aria-label="Script Hub home">
+    <span class="orbit"><span class="logo"><img src="https://i.imgur.com/YuWOptf.png" alt="" width="46" height="46" onerror="this.parentNode.innerHTML='<i class=&quot;fas fa-code&quot;></i>'"></span></span>
+    <b>Script Hub</b>
+  </a>
+  <nav id="nav" aria-label="Games"><span class="pill" id="pill" aria-hidden="true"></span></nav>
+  <div class="search" role="search">
+    <i class="fas fa-search" aria-hidden="true"></i>
+    <input id="q" type="search" placeholder="Search all scripts" aria-label="Search all scripts" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button class="clear" id="clear" type="button" aria-label="Clear search" hidden><i class="fas fa-times" aria-hidden="true"></i></button>
+  </div>
+  <button class="motion" id="motion" type="button"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></button>
+</header>
+
+<main>
+  <noscript><p>Please turn on JavaScript to browse the scripts.</p></noscript>
+  <section id="home">
+    <h1 class="hello" aria-label="Pick your game"><span>Pick</span> <span>your</span> <span>game</span></h1>
+    <div class="folders" id="folders"></div>
+    <div class="more" id="more"></div>
+  </section>
+
+  <section id="view" hidden>
+    <div class="head">
+      <div class="fx" id="headfx" aria-hidden="true"></div>
+      <h1 id="title" tabindex="-1"></h1>
+      <div><span id="count" role="status"></span> <button class="btn quiet" id="shuffle" type="button"><i class="fas fa-random" aria-hidden="true"></i> Shuffle</button></div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden></div>
+    <div class="foot"><a class="btn quiet" href="#"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+/* ===== GAMES: each game is a folder. "cats" are its sub-folders.
+   fx = smoke, impact, dash or spark (optional)   accent = its colour (optional) ===== */
+const GAMES = [
+  { id:'gb', name:'Guts & Blackpowder', short:'G&B', icon:'fa-skull', fx:'smoke', accent:'#ffb347', words:'guts and blackpowder gnb g&b', cats:[
+    { id:'gb',   slug:'hub',  name:'Script Hub', icon:'fa-skull' },
+    { id:'free', slug:'free', name:'Free Items', icon:'fa-fist-raised' } ]},
+  { id:'tsb', name:'The Strongest Battlegrounds', short:'TSB', icon:'fa-fire', fx:'impact', accent:'#ff6f7d', words:'the strongest battlegrounds tsb', cats:[
+    { id:'tsb',   slug:'essentials', name:'Essentials', icon:'fa-fire' },
+    { id:'techs', slug:'techs',      name:'Techs',      icon:'fa-bolt' } ]},
+  { id:'evade', name:'Evade', short:'Evade', icon:'fa-running', fx:'dash', accent:'#5dffc0', words:'evade', cats:[ { id:'evade', name:'Evade', icon:'fa-running' } ]},
+  { id:'other', name:'Other scripts', short:'Other', icon:'fa-code', words:'other', cats:[ { id:'other', name:'Other scripts', icon:'fa-code' } ]}
+];
+
+/* ===== SCRIPTS: add one block here to add a script =====
+   cat   = gb, free, tsb, techs, evade or other
+   video = YouTube video ID (thumbnail and preview link are made for you)
+   image = use instead of video for a normal picture
+   links = [button label, full https:// link], one or more                */
+const SCRIPTS = [
+  { cat:'gb', title:'*OP* Keyless Guts and Blackpowder Script | Roblox Script', video:'6cCtwy1hxAc',
+    links:[['Katchi','6f3be6f3-507d-4243-a1b3-0116ec2c3767'],['Melody','6d5191a2-2efe-452f-a95e-85859202a531']] },
+  { cat:'gb', title:'Melody Hub (Fixed)', video:'zuP7C3_ioKU', links:[['Get Script!','6d5191a2-2efe-452f-a95e-85859202a531']] },
+
+  { cat:'free', title:'Le revenant 50/50', image:'https://i.imgur.com/0GCWPk7.jpeg', links:[['Get Script!','b594965d-8ed5-4f7b-b4f8-e1bfa5ad6ec2']] },
+  { cat:'free', title:'Jack o lantern 50/50', image:'https://static.wikitide.net/gbpwiki/a/a0/Image_JackLantern2.png', links:[['Get Script!','b594965d-8ed5-4f7b-b4f8-e1bfa5ad6ec2']] },
+  { cat:'free', title:'This Script Gives you iron stake in Guts and Blackpowder| Roblox', video:'knrfgIaRGkY', links:[['Get Script!','0a251c94-4fcc-49c1-a986-f1b287f9c801']] },
+  { cat:'free', title:'Free Voivode Script For guts and blackpowder | Guts and Blackpowder Script', video:'RyPI-P5xlEA', links:[['Get Script!','467dafbd-2a2c-451b-9d23-3a8d3d45ff14']] },
+  { cat:'free', title:'This Script give you FREE Baguette | Guts and Blackpowder Script', video:'3Wpms8_4daM', links:[['Get Script!','4c15bd7c-9644-41b0-83b1-761d7e0c54f6']] },
+
+  { cat:'tsb', title:'*Op* Tsb Anti Lag Script | Bloxstrap | Tsb |', video:'HpArFvBzK5g',
+    links:[['Fflags','118ce1d1-1f4b-4e9b-81df-56a401bddc33'],['Bloxstrap','de9facb7-f9f9-4545-b9c7-bb59279eaf90']] },
+  { cat:'tsb', title:'Auto Block V9 Keyless🔥', video:'HIFLjDshh_A', links:[['Get Script!','b71a9de1-b60f-4afa-98b4-6abb926e5480']] },
+
+  { cat:'techs', title:'*Best* Supa Tech Script (Consistent) | Tsb', video:'JnAWGpVBPY4', links:[['Get Script!','156cab1f-515a-47da-b00a-9128aad92a8e']] },
+  { cat:'techs', title:'(OP) Supa tech V3 | TSB | Keyless | The strongest battlegrounds', video:'OnQelRUfV3s', links:[['Get Script!','156cab1f-515a-47da-b00a-9128aad92a8e']] },
+  { cat:'techs', title:'*Op* Lethal Tech | Tsb Tech', video:'m1JTZjaW-Rs', credit:'creds to zyqra scripts', links:[['Get Script!','0d85ea07-ca38-46f3-9de5-f1e164466114']] },
+  { cat:'techs', title:'Loopdash V3 Keyless🔥', video:'uEGvJmPKkqs', links:[['Get Script!','34449026-1284-4c12-a184-92d64a424ec2']] },
+  { cat:'techs', title:'Best K1NG Tech', video:'6nsNEKx0bwo', links:[['Get Script!','786e0ab9-03ff-4305-a511-c8619da2696e']] },
+  { cat:'techs', title:'Loopyen Tech script Keyless🔥', video:'aZo75tJKzOY', links:[['Get Script!','dcab1135-9c8f-40be-bad9-2f15fa208d84']] },
+
+  { cat:'evade', title:'[🐝SPRING 🌱] Evade Script - Keyless | Auto E dash, Ehop, And INF Slide', video:'2dgzR5BRoUA', links:[['Get Script!','cf6f1cee-d2b4-4cc6-a686-e1db71e91b3a']] }
+];
+
+/* ===== APP ===== */
+// A full https:// link is used as it is. Anything else is treated as one of the older IDs.
+const linkURL = v => v.startsWith('https://') ? v : `https://kys.linkvertise.lol/DTOM/${v}?antibypass=true&apimade=fl`;
+const $ = id => document.getElementById(id);
+const search = $('q');
+const gameOf = cat => GAMES.find(g => g.cats.some(c => c.id === cat));
+const inGame = g => SCRIPTS.filter(s => gameOf(s.cat) === g);
+const inCat = id => SCRIPTS.filter(s => s.cat === id);
+
+function el(tag, props = {}, ...children){
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+function icon(name){
+  const i = el('i', { className:'fas ' + name });
+  i.setAttribute('aria-hidden', 'true');
+  return i;
+}
+const external = (className, href, ...children) =>
+  el('a', { className, href, target:'_blank', rel:'noopener noreferrer' }, ...children);
+
+function picture(s, className = ''){
+  const img = el('img', { className, alt:'', loading:'lazy', decoding:'async', width:320, height:180 });
+  if (s.video){
+    const base = `https://img.youtube.com/vi/${s.video}/`;
+    img.sizes = '(min-width: 520px) 200px, 112px';
+    img.srcset = `${base}mqdefault.jpg 320w, ${base}hqdefault.jpg 480w`;
+    img.src = base + 'mqdefault.jpg';
+  } else img.src = s.image;
+  return img;
+}
+
+function makeRow(s){
+  const img = picture(s);
+  img.onerror = () => img.replaceWith(icon('fa-image'));
+  let thumb;
+  if (s.video){
+    thumb = external('thumb', `https://www.youtube.com/watch?v=${s.video}`, img, el('span', { className:'play' }, icon('fa-play')));
+    thumb.setAttribute('aria-label', `Watch preview on YouTube: ${s.title}`);
+    thumb.title = 'Watch preview';
+  } else {
+    img.alt = `${s.title} preview`;
+    thumb = el('div', { className:'thumb contain' }, img);
+  }
+  const cat = gameOf(s.cat).cats.find(c => c.id === s.cat);
+  const info = el('div', { className:'info' },
+    el('h2', { textContent:s.title }),
+    el('p', { className:'where', textContent: gameOf(s.cat).cats.length === 1 ? cat.name : `${gameOf(s.cat).short} ${cat.name}` }));
+  if (s.credit) info.append(el('p', { textContent:s.credit }));
+  const actions = el('div', { className:'actions' }, ...s.links.map(([label, id]) =>
+    external('btn', linkURL(id), icon('fa-code'), label)));
+  const row = el('article', { className:'row' }, thumb, info, actions);
+  const n = SCRIPTS.indexOf(s);                 // unique names let each card animate
+  thumb.style.setProperty('--thumb', `pic${n}`);
+  row.style.setProperty('--row', `row${n}`);
+  return row;
+}
+const rows = new Map();   // built once, then reused
+const rowFor = s => rows.get(s) || rows.set(s, makeRow(s)).get(s);
+
+const normalize = t => t.toLowerCase().replace(/[^\p{L}\p{N}&]+/gu, ' ').trim();
+const index = new Map(SCRIPTS.map(s => {
+  const g = gameOf(s.cat), c = g.cats.find(c => c.id === s.cat);
+  return [s, normalize([s.title, g.name, g.words, c.name, s.credit, ...s.links.map(l => l[0])].join(' '))];
+}));
+
+function shuffled(list){
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+let allOrder = shuffled(SCRIPTS);
+
+/* Address format: #game or #game/subfolder, so every folder can be shared */
+function route(){
+  const [id, slug] = location.hash.slice(1).split('/');
+  if (id === 'all') return { id };
+  const game = GAMES.find(g => g.id === id);
+  if (!game) return { id:'' };
+  return { id, game, cat: game.cats.find(c => c.slug && c.slug === slug) };
+}
+
+function render(){
+  const here = route();
+  const words = normalize(search.value).split(' ').filter(Boolean);
+  const searching = !!search.value.trim();
+  const atHome = !here.id && !searching;
+
+  $('home').hidden = !atHome;
+  $('view').hidden = atHome;
+  $('clear').hidden = !search.value;
+  for (const a of $('nav').querySelectorAll('a')){
+    if (!searching && a.dataset.id === here.id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  document.title = here.id ? `${here.game ? here.game.name : 'All scripts'} | Script Hub` : 'Script Hub';
+  document.documentElement.style.setProperty('--accent', (!searching && here.game?.accent) || '#5fd4ff');
+  movePill();
+  if (atHome) return;
+
+  let list;
+  if (searching) list = SCRIPTS.filter(s => words.every(w => index.get(s).includes(w)));
+  else if (here.id === 'all') list = allOrder;
+  else list = here.cat ? inCat(here.cat.id) : inGame(here.game);
+
+  $('title').textContent = searching ? 'Search results' : here.game ? here.game.name : 'All scripts';
+  $('count').textContent = `${list.length} script${list.length === 1 ? '' : 's'}`;
+  $('shuffle').hidden = searching || here.id !== 'all';
+
+  const subs = !searching && here.game && here.game.cats.length > 1 ? here.game.cats : null;
+  $('filters').hidden = !subs;
+  if (subs) $('filters').replaceChildren(...[null, ...subs].map(c => {
+    const a = el('a', { href:'#' + here.id + (c ? '/' + c.slug : '') },
+      c ? c.name : 'Everything', el('span', { textContent: c ? inCat(c.id).length : inGame(here.game).length }));
+    if ((c || undefined) === here.cat) a.setAttribute('aria-current', 'page');
+    return a;
+  }));
+
+  // The game label is only useful when different folders are mixed together
+  const mixed = searching || here.id === 'all' || (subs && !here.cat);
+  const next = list.map(rowFor), box = $('list');
+  next.forEach((r, i) => { r.querySelector('.where').hidden = !mixed; r.style.setProperty('--i', Math.min(i, 8)); });
+  if (next.length !== box.children.length || next.some((n, i) => n !== box.children[i])) box.replaceChildren(...next);
+
+  const empty = $('empty');
+  empty.hidden = list.length > 0;
+  if (list.length) return;
+  if (searching){
+    const button = el('button', { className:'btn', type:'button', textContent:'Clear search' });
+    button.onclick = () => { reset(); search.focus(); };
+    empty.replaceChildren(el('p', { textContent:`Nothing matches "${search.value.trim()}". Try a game name such as Evade or TSB.` }), button);
+  } else empty.replaceChildren(
+    el('p', { textContent:'No scripts in this folder yet.' }),
+    el('a', { className:'btn', href:'#all', textContent:`See all ${SCRIPTS.length} scripts` }));
+}
+
+/* Build navigation and home folders */
+[{ id:'', short:'Home', icon:'fa-home' }, ...GAMES, { id:'all', short:'All', icon:'fa-globe' }].forEach(item => {
+  const a = el('a', { href:'#' + item.id }, icon(item.icon), el('span', { textContent:item.short }));
+  a.dataset.id = item.id;
+  $('nav').append(a);
+});
+GAMES.filter(g => g.id !== 'other').forEach((g, n) => {
+  const peek = el('a', { className:'peek', href:'#' + g.id, tabIndex:-1 },
+    ...inGame(g).slice(0, 3).map(s => {
+      const img = picture(s, 'file');
+      img.onerror = () => img.removeAttribute('srcset');
+      img.style.setProperty('--thumb', `pic${SCRIPTS.indexOf(s)}`);
+      return img;
+    }));
+  peek.setAttribute('aria-hidden', 'true');
+  const subs = g.cats.map(c => el('a', { className:'sub', href:'#' + g.id + (c.slug ? '/' + c.slug : '') },
+    icon(c.icon), el('span', { textContent: c.slug ? c.name : `${c.name} scripts` }), el('small', { textContent:inCat(c.id).length })));
+  const fx = el('span', { className:'fx' });
+  peek.append(fx);
+  const folder = el('article', { className:'folder' }, peek,
+    el('div', { className:'front' }, el('h2', {}, el('a', { href:'#' + g.id, textContent:g.name })), ...subs));
+  folder.style.setProperty('--n', n);
+  folder.style.setProperty('--accent', g.accent || '#5fd4ff');
+  folder.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') burst(fx, g); });
+  folder.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !motionOn) return;
+    const r = folder.getBoundingClientRect();
+    folder.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 8}deg`);
+    folder.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 6}deg`);
+  });
+  folder.addEventListener('pointerleave', () => { folder.style.removeProperty('--rx'); folder.style.removeProperty('--ry'); });
+  $('folders').append(folder);
+});
+$('more').append(
+  el('a', { className:'btn', href:'#all' }, icon('fa-globe'), `All ${SCRIPTS.length} scripts`),
+  el('a', { className:'btn quiet', href:'#other' }, icon('fa-code'), 'Other scripts'));
+
+/* ===== MOTION ===== */
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let saved = null;
+try { saved = localStorage.getItem('hub-motion'); } catch {}
+let motionOn = saved ? saved === 'on' : !reduced.matches;
+
+function applyMotion(){
+  root.classList.toggle('still', !motionOn);
+  const b = $('motion'), label = `Animations ${motionOn ? 'on' : 'off'}`;
+  b.setAttribute('aria-pressed', motionOn);
+  b.setAttribute('aria-label', 'Animations');
+  b.title = label;
+}
+$('motion').addEventListener('click', () => {
+  motionOn = !motionOn;
+  try { localStorage.setItem('hub-motion', motionOn ? 'on' : 'off'); } catch {}
+  document.body.classList.remove('intro');
+  document.querySelectorAll('.fx').forEach(f => f.replaceChildren());
+  applyMotion();
+});
+
+function movePill(){
+  const a = $('nav').querySelector('[aria-current]'), pill = $('pill');
+  pill.style.opacity = a ? 1 : 0;
+  if (!a) return;
+  pill.style.width = a.offsetWidth + 'px';
+  pill.style.height = a.offsetHeight + 'px';
+  pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+}
+
+const rand = (min, max) => min + Math.random() * (max - min);
+/* Short burst of particles in a game's own style; each removes itself afterwards */
+function burst(layer, game){
+  const w = layer.clientWidth, h = layer.clientHeight;
+  if (!motionOn || !w) return;
+  layer.replaceChildren();
+  const type = game.fx || 'spark';
+  const add = (css, frames, duration, delay = 0, className = type) => {
+    const p = el('span', { className });
+    Object.assign(p.style, css);
+    p.style.setProperty('--c', game.accent || '#5fd4ff');
+    layer.append(p);
+    p.animate(frames, { duration, delay, easing:'cubic-bezier(.15,.7,.3,1)', fill:'both' }).onfinish = () => p.remove();
+  };
+  const px = n => n + 'px';
+  if (type === 'smoke'){
+    for (let i = 0; i < 16; i++){
+      const size = rand(30, 90);
+      add({ width:px(size), height:px(size), left:px(rand(0, w) - size / 2), top:px(h - size / 2) },
+        [{ opacity:0, transform:'translate(0,0) scale(.3)' }, { opacity:.8, offset:.25 },
+         { opacity:0, transform:`translate(${rand(-40, 40)}px,${-rand(h * .4, h)}px) scale(1.7)` }], rand(900, 1600), rand(0, 250));
+    }
+  } else if (type === 'impact'){
+    add({ width:'70px', height:'70px', left:px(w / 2 - 35), top:px(h / 2 - 35) },
+      [{ opacity:1, transform:'scale(.2)' }, { opacity:0, transform:'scale(3.2)' }], 550, 0, 'ring');
+    for (let i = 0; i < 18; i++){
+      const angle = i * 20 + rand(-7, 7);
+      add({ width:px(rand(30, 70)), height:'4px', left:px(w / 2), top:px(h / 2), transformOrigin:'0 50%' },
+        [{ opacity:1, transform:`rotate(${angle}deg) translateX(16px) scaleX(1)` },
+         { opacity:0, transform:`rotate(${angle}deg) translateX(${Math.min(w, 360) * .55}px) scaleX(.2)` }], rand(400, 650));
+    }
+  } else if (type === 'dash'){
+    for (let i = 0; i < 14; i++){
+      const length = rand(50, 140);
+      add({ width:px(length), height:px(rand(2, 5)), left:px(-length), top:px(rand(6, h - 8)) },
+        [{ opacity:0, transform:'translateX(0)' }, { opacity:1, offset:.3 },
+         { opacity:0, transform:`translateX(${w + length}px)` }], rand(450, 850), rand(0, 320));
+    }
+  } else {
+    for (let i = 0; i < 18; i++){
+      const size = rand(4, 10);
+      add({ width:px(size), height:px(size), left:px(rand(0, w)), top:px(h) },
+        [{ opacity:1, transform:'translateY(0)' }, { opacity:0, transform:`translate(${rand(-30, 30)}px,${-rand(h * .3, h)}px)` }], rand(700, 1300), rand(0, 200));
+    }
+  }
+}
+
+/* Smooth page changes where the browser supports view transitions */
+let run = 0;
+function transition(mode, update, after = () => {}){
+  if (!motionOn || !document.startViewTransition){ update(); after(); return; }
+  const mine = ++run;
+  root.classList.remove('vt-folder', 'vt-list');
+  root.classList.add('vt-' + mode);
+  const vt = document.startViewTransition(update);
+  vt.ready.catch(() => {});
+  vt.finished.finally(() => {
+    if (mine !== run) return;
+    root.classList.remove('vt-' + mode);
+    after();
+  });
+}
+let dealTimer;
+function deal(){
+  clearTimeout(dealTimer);
+  $('view').classList.add('deal');
+  dealTimer = setTimeout(() => $('view').classList.remove('deal'), 1300);
+}
+function celebrate(){
+  const { game } = route();
+  if (!game || search.value) return;
+  burst($('headfx'), game);
+  if (game.fx === 'impact' && motionOn) $('title').animate(
+    [0, -9, 7, -5, 3, 0].map(x => ({ transform:`translateX(${x}px)` })), { duration:380 });
+}
+
+function reset(){ search.value = ''; render(); scrollTo(0, 0); }
+addEventListener('hashchange', () => {
+  document.body.classList.remove('intro');
+  const wasHome = !$('home').hidden, goingHome = !route().id;
+  transition(wasHome || goingHome ? 'folder' : 'list', () => {
+    $('headfx').replaceChildren();
+    reset();
+    if (!goingHome){ deal(); $('title').focus({ preventScroll:true }); }
+  }, celebrate);
+});
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (link.hash === '#all') allOrder = shuffled(SCRIPTS);
+  if (link.hash === location.hash){ e.preventDefault(); reset(); }   // same page: just clear the search
+});
+search.addEventListener('input', () => { render(); scrollTo(0, 0); });
+search.addEventListener('keydown', e => { if (e.key === 'Enter') search.blur(); });
+$('clear').addEventListener('click', () => { reset(); search.focus(); });
+$('shuffle').addEventListener('click', () => transition('list', () => { allOrder = shuffled(SCRIPTS); render(); }));
+document.addEventListener('pointerdown', e => {      // ripple from where a button is pressed
+  const button = e.target.closest('.btn');
+  if (!button || !motionOn) return;
+  const r = button.getBoundingClientRect(), dot = el('span', { className:'ripple' });
+  dot.style.left = e.clientX - r.left + 'px';
+  dot.style.top = e.clientY - r.top + 'px';
+  button.append(dot);
+  dot.animate([{ transform:'scale(0)', opacity:1 }, { transform:'scale(14)', opacity:0 }], { duration:600, easing:'ease-out' }).onfinish = () => dot.remove();
+});
+new ResizeObserver(movePill).observe($('nav'));
+$('nav').querySelectorAll('a').forEach(a => new ResizeObserver(movePill).observe(a));
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && document.activeElement !== search){ e.preventDefault(); search.focus(); }
+  else if (e.key === 'Escape' && search.value) reset();
+});
+applyMotion();
+if (motionOn && !route().id){
+  document.body.classList.add('intro');
+  setTimeout(() => document.body.classList.remove('intro'), 1900);
+}
+render();
+if (route().id){ deal(); celebrate(); }
+</script>
+</body>
+</html>
